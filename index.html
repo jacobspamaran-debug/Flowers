@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Draw Flowers</title>
+
+<style>
+    html, body {
+        margin: 0;
+        padding: 0;
+        background: black;
+        overflow: hidden;
+        font-family: Arial, sans-serif;
+    }
+
+    canvas {
+        display: block;
+    }
+
+    .text {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: white;
+        opacity: 0.6;
+        font-size: 20px;
+        pointer-events: none;
+    }
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+<div class="text">Click To Add Flowers</div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+const flowers = [];
+
+canvas.addEventListener("click", e => {
+    flowers.push(new Flower(e.clientX, e.clientY));
+});
+
+class Flower {
+    constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.height = 0;
+        this.maxHeight = 80 + Math.random() * 80;
+        this.angle = Math.random() * 0.5 - 0.25;
+        this.color = `hsl(${Math.random() * 360}, 80%, 60%)`;
+    }
+
+    drawStem() {
+        ctx.strokeStyle = "lime";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(this.x, this.y);
+        ctx.lineTo(
+            this.x + Math.sin(this.angle) * this.height,
+            this.y - this.height
+        );
+        ctx.stroke();
+    }
+
+    drawPetals() {
+        const px = this.x + Math.sin(this.angle) * this.height;
+        const py = this.y - this.height;
+
+        for (let i = 0; i < 6; i++) {
+            ctx.beginPath();
+            ctx.fillStyle = this.color;
+            ctx.ellipse(
+                px,
+                py,
+                10,
+                18,
+                i * Math.PI / 3,
+                0,
+                Math.PI * 2
+            );
+            ctx.fill();
+        }
+    }
+
+    update() {
+        if (this.height < this.maxHeight) {
+            this.height += 1.2;
+        }
+        this.drawStem();
+        this.drawPetals();
+    }
+}
+
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    flowers.forEach(flower => flower.update());
+    requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+
+</body>
+</html>

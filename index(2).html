@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Interactive Blooming Flowers</title>
+
+<style>
+    html, body {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        background: black;
+    }
+
+    canvas {
+        display: block;
+    }
+
+    .overlayText {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: white;
+        font-size: 24px;
+        opacity: 0.6;
+        pointer-events: none;
+    }
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+<div class="overlayText">Click To Add Flowers</div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+const flowers = [];
+
+canvas.addEventListener("click", e => {
+    flowers.push(new Flower(e.clientX, canvas.height));
+});
+
+class Flower {
+    constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.stemHeight = 0;
+        this.bloomed = false;
+        this.maxHeight = 150 + Math.random() * 100;
+        this.color = `hsl(${Math.random() * 360}, 80%, 60%)`;
+        this.petalCount = 6 + Math.floor(Math.random() * 4);
+    }
+
+    drawStem() {
+        ctx.strokeStyle = "limegreen";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(this.x, this.y);
+        ctx.lineTo(this.x, this.y - this.stemHeight);
+        ctx.stroke();
+    }
+
+    drawPetals() {
+        const px = this.x;
+        const py = this.y - this.stemHeight;
+        const radius = 18;
+
+        for (let i = 0; i < this.petalCount; i++) {
+            ctx.beginPath();
+            ctx.fillStyle = this.color;
+            ctx.ellipse(
+                px + Math.cos((i / this.petalCount) * Math.PI * 2) * radius,
+                py + Math.sin((i / this.petalCount) * Math.PI * 2) * radius,
+                12, 22,
+                (i / this.petalCount) * Math.PI * 2,
+                0, Math.PI * 2
+            );
+            ctx.fill();
+        }
+    }
+
+    update() {
+        if (!this.bloomed) {
+            if (this.stemHeight < this.maxHeight) {
+                this.stemHeight += 2.5;
+            } else {
+                this.bloomed = true;
+            }
+        }
+
+        this.drawStem();
+
+        if (this.bloomed) {
+            this.drawPetals();
+        }
+    }
+}
+
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    flowers.forEach((flower, index) => {
+        flower.update();
+        if (flower.bloomed && flower.stemHeight > flower.maxHeight + 50) {
+            flowers.splice(index, 1); 
+        }
+    });
+    requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+
+</body>
+</html>
